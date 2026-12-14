@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#fdf6ec">
+  <title>Chore</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js"></script>
+</head>
+<body>
+  <main class="card state-busy" id="card">
+    <svg class="sprout" viewBox="0 0 96 96" aria-hidden="true">
+      <path class="stem" d="M48 70 C48 58 48 50 48 40" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <path class="leaf" d="M48 46 C36 46 26 38 24 26 C36 24 46 32 48 46 Z"/>
+      <path class="leaf-dark" d="M48 40 C58 40 70 32 72 20 C60 18 50 26 48 40 Z"/>
+      <rect class="rim" x="26" y="64" width="44" height="10" rx="5"/>
+      <path class="pot" d="M30 72 H66 L61 90 H35 Z"/>
+    </svg>
+
+    <p class="label" id="label">Chore</p>
+    <h1 id="title">One moment</h1>
+    <p class="status" id="status"><span id="statusText">Registering your chore</span><span class="dots" id="dots"></span></p>
+
+    <a class="button secondary" id="fallback" href="#">Tap here if nothing happens</a>
+    <p class="hint" id="hint">Make sure you are on the test Wi-Fi.</p>
+
+    <ul class="list hidden" id="list"></ul>
+  </main>
+
+  <noscript>
+    <p style="text-align:center">This page needs JavaScript to register the chore.</p>
+  </noscript>
+
+  <script>
+  (function () {
+    "use strict";
+    var cfg = window.CHORE_CONFIG;
+    var $ = function (id) { return document.getElementById(id); };
+
+    function setState(state) { $("card").className = "card state-" + state; }
+
+    function findChore(id) {
+      for (var i = 0; i < cfg.CHORES.length; i++) {
+        if (cfg.CHORES[i].id === id) return cfg.CHORES[i];
+      }
+      return null;
+    }
+
+    function showError(title, text) {
+      setState("error");
+      $("label").textContent = "Oops";
+      $("title").textContent = title;
+      $("statusText").textContent = text;
+      $("dots").className = "hidden";
+      $("fallback").className = "hidden";
+    }
+
+    // No ?c= : show the list of tag URLs (handy when writing the NFC tags).
+    function showTagList() {
+      setState("ok");
+      $("label").textContent = "Chore tags";
+      $("title").textContent = "Tag URLs";
+      $("statusText").textContent = "Write one URL per NFC tag.";
+      $("dots").className = "hidden";
+      $("fallback").className = "hidden";
+      $("hint").textContent = "HA target: " + cfg.HA_BASE;
+      var ul = $("list");
+      cfg.CHORES.forEach(function (ch) {
+        var li = document.createElement("li");
+        var b = document.createElement("strong");
+        b.textContent = ch.name;
+        var code = document.createElement("code");
+        code.textContent = cfg.SITE_BASE + "?c=" + ch.id;
+        li.appendChild(b);
+        li.appendChild(document.createElement("br"));
+        li.appendChild(code);
+        ul.appendChild(li);
+      });
+      ul.className = "list";
+    }
+
+    if (!cfg || !cfg.HA_BASE || !cfg.CHORES) {
+      showError("Setup problem", "config.js is missing or broken.");
+      return;
+    }
+
+    var params = new URLSearchParams(location.search);
+    if (!params.has("c")) { showTagList(); return; }
+
+    var id = (params.get("c") || "").trim().toLowerCase();
+    var chore = /^[a-z0-9_]{1,32}$/.test(id) ? findChore(id) : null;
+    if (!chore) {
+      showError("Unknown tag", "This tag is not one of the chores. Please tell the researcher.");
+      return;
+    }
+
+    $("label").textContent = "Chore";
+    $("title").textContent = chore.name;
+    document.title = chore.name;
+
+    // t = one-time token so chore.html does not send twice on refresh / back.
+    var target = cfg.HA_BASE.replace(/\/+$/, "") +
+      "/local/chore.html?c=" + encodeURIComponent(chore.id) +
+      "&t=" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+    var fb = $("fallback");
+    fb.href = target;
+
+    // After a few seconds, make the fallback button the main call to action.
+    setTimeout(function () {
+      fb.className = "button";
+      $("hint").textContent = "Still here? Tap the button. You must be on the test Wi-Fi.";
+    }, 3000);
+
+    // Coming back to this page from history: do not jump again automatically.
+    window.addEventListener("pageshow", function (e) {
+      if (e.persisted) {
+        setState("ok");
+        $("statusText").textContent = "Tap below to open the chore again";
+        $("dots").className = "hidden";
+        fb.className = "button";
+      }
+    });
+
+    // Top-level navigation to Home Assistant (replace: Back will not loop here).
+    setTimeout(function () { location.replace(target); }, cfg.REDIRECT_DELAY_MS || 0);
+  })();
+  </script>
+</body>
+</html>
