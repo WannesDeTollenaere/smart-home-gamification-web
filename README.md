@@ -1,4 +1,4 @@
-# smart-home-gamification-web (public NFC landing page)
+# smart-home-gamification-web (public NFC landing page + study questionnaire)
 
 Static page for the NFC fallback in the chore game. A participant taps an NFC
 tag, the phone opens `https://wannesdetollenaere.github.io/smart-home-gamification-web/?c=<id>`,
@@ -72,3 +72,19 @@ The chore list exists once per side. Change all four together:
 
 Ids: lowercase letters, digits and `_` only. `HomeAssistant/test/run_test.py`
 checks that the four lists match.
+
+## Questionnaire (`survey/`)
+
+`https://wannesdetollenaere.github.io/smart-home-gamification-web/survey/` is the study questionnaire
+(UES-SF, PXI, IMI competence, room-game connection, two open questions) and the background form. The
+wording is in `survey/items.js` (from the experiment design, A4 section 1.3).
+
+- **Researcher, once per laptop:** open the page, "Setup and saved answers", paste the Supabase project URL and
+  the publishable key, "Save and test". They are stored in that browser only, never in this repo.
+  The database side is `Database/supabase_questionnaire.sql` in the private thesis repo (run it once).
+- **Per participant:** type the participant number (P01...), pick the form, "Start and hand over".
+  The participant never sees the version (A/B); join it in the analysis through the participant number.
+- **Backup:** every finished form is saved in the browser first, then uploaded through the insert-only
+  function `submit_questionnaire()`. Failed uploads retry every minute and on "Upload waiting answers".
+  "Download CSV / JSON" exports the local copy (items, scale scores with the reversed items applied).
+- A reload during a form resumes it; leaving the page asks first.

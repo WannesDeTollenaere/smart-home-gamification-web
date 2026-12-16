@@ -1,0 +1,75 @@
+/* Questionnaire on top of ../style.css (same palette as the NFC page and the game). */
+body { align-items: flex-start; }
+
+.card.survey {
+  max-width: 760px;
+  text-align: left;
+  padding: 32px 32px 28px;
+  margin: 2vh auto;
+}
+
+.survey h1 { font-size: 1.7rem; }
+.survey .label { text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.08em; }
+.survey .lead { font-size: 1.05rem; line-height: 1.5; margin: 0 0 22px; }
+
+.progress { height: 8px; border-radius: 99px; background: var(--accent-soft); margin: 0 0 22px; overflow: hidden; }
+.progress > div { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.3s; }
+
+.item { padding: 16px 0 18px; border-top: 1px solid #efe6da; }
+.item:first-of-type { border-top: 0; }
+.item .q { font-size: 1.05rem; font-weight: 700; margin: 0 0 12px; line-height: 1.4; }
+.item.missing .q::after { content: " (please answer)"; color: #c96a4e; font-weight: 600; font-size: 0.9rem; }
+
+.scale { display: grid; gap: 6px; }
+.scale button {
+  font: inherit; font-size: 0.82rem; line-height: 1.2;
+  padding: 10px 4px; min-height: 54px;
+  border: 2px solid #eadfd1; border-radius: 14px;
+  background: #fff; color: var(--ink); cursor: pointer;
+}
+.scale button .n { display: block; font-size: 1.05rem; font-weight: 800; }
+.scale button:hover { border-color: var(--accent); }
+.scale button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.scale button:focus-visible, .choice button:focus-visible { outline: 3px solid var(--leaf-dark); outline-offset: 2px; }
+
+.choice { display: flex; flex-wrap: wrap; gap: 8px; }
+.choice button {
+  font: inherit; font-size: 0.95rem; padding: 10px 16px; border-radius: 999px;
+  border: 2px solid #eadfd1; background: #fff; color: var(--ink); cursor: pointer;
+}
+.choice button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+.survey input[type="text"], .survey input[type="number"], .survey input[type="url"], .survey input[type="password"], .survey textarea, .survey select {
+  font: inherit; font-size: 1rem; width: 100%;
+  padding: 12px 14px; border-radius: 14px; border: 2px solid #eadfd1; background: #fff; color: var(--ink);
+}
+.survey input[type="number"] { max-width: 140px; }
+.survey textarea { min-height: 110px; resize: vertical; }
+.survey input:focus, .survey textarea:focus, .survey select:focus { outline: none; border-color: var(--accent); }
+.suffix { margin-left: 8px; color: var(--ink-soft); }
+
+.nav { display: flex; gap: 12px; margin-top: 22px; }
+.nav .button { width: auto; flex: 1; }
+.nav .button.secondary { flex: 0 0 auto; padding-left: 26px; padding-right: 26px; }
+
+.field { margin: 0 0 16px; }
+.field label { display: block; font-weight: 700; margin: 0 0 6px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.row > * { flex: 1; }
+
+.note { font-size: 0.9rem; color: var(--ink-soft); margin: 10px 0 0; line-height: 1.45; }
+.ok { color: var(--leaf-dark); font-weight: 700; }
+.bad { color: #c96a4e; font-weight: 700; }
+.small-link { background: none; border: 0; padding: 0; font: inherit; font-size: 0.85rem; color: var(--ink-soft); text-decoration: underline; cursor: pointer; }
+.center { text-align: center; }
+
+table.responses { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 10px; }
+table.responses td, table.responses th { text-align: left; padding: 6px 8px; border-bottom: 1px solid #efe6da; }
+
+@media (max-width: 640px) {
+  .card.survey { padding: 22px 16px; }
+  .scale button { font-size: 0; min-height: 44px; }      /* numbers only on narrow screens */
+  .scale button .n { font-size: 1rem; }
+  .scale-ends { display: flex !important; }
+}
+.scale-ends { display: none; justify-content: space-between; font-size: 0.78rem; color: var(--ink-soft); margin-top: 4px; }
