@@ -23,7 +23,7 @@ window.SURVEY_SCALES = {
       nl: ["Helemaal oneens", "Oneens", "Een beetje oneens", "Niet eens, niet oneens", "Een beetje eens", "Eens", "Helemaal eens"]
     }
   },
-  // IMI (Ryan, 1982) and the own connection items: 1-7, anchors on 1, 4 and 7.
+  // Own connection items: 1-7, anchors on 1, 4 and 7.
   true7: {
     values: [1, 2, 3, 4, 5, 6, 7],
     labels: {
@@ -79,7 +79,7 @@ window.SURVEY_FORMS = {
         ]
       },
       {
-        id: "ues", title: { en: "2. About the game (1 of 4)", nl: "2. Over het spel (1 van 4)" }, scale: "ues",
+        id: "ues", title: { en: "2. About the game (1 of 3)", nl: "2. Over het spel (1 van 3)" }, scale: "ues",
         say: {
           en: "I'll read some statements about the game. For each one, tell me: strongly disagree, disagree, neither, agree or strongly agree.",
           nl: "Ik lees enkele uitspraken over het spel voor. Zeg telkens: helemaal oneens, oneens, niet eens niet oneens, eens of helemaal eens."
@@ -93,14 +93,13 @@ window.SURVEY_FORMS = {
           { id: "ues_pu3", reverse: true, text: { en: "Playing this game was taxing.", nl: "Dit spel spelen was belastend." } },
           { id: "ues_ae1", text: { en: "This game was attractive.", nl: "Dit spel was aantrekkelijk." } },
           { id: "ues_ae2", text: { en: "This game was aesthetically appealing.", nl: "Dit spel zag er mooi uit." } },
-          { id: "ues_ae3", text: { en: "This game appealed to my senses.", nl: "Dit spel sprak mijn zintuigen aan." } },
           { id: "ues_rw1", text: { en: "Playing this game was worthwhile.", nl: "Dit spel spelen was de moeite waard." } },
           { id: "ues_rw2", text: { en: "My experience was rewarding.", nl: "Mijn ervaring was belonend." } },
           { id: "ues_rw3", text: { en: "I felt interested in this experience.", nl: "Deze ervaring interesseerde me." } }
         ]
       },
       {
-        id: "pxi", title: { en: "2. About the game (2 of 4)", nl: "2. Over het spel (2 van 4)" }, scale: "pxi",
+        id: "pxi", title: { en: "2. About the game (2 of 3)", nl: "2. Over het spel (2 van 3)" }, scale: "pxi",
         say: {
           en: "A few more statements. Now there are seven answers: strongly disagree, disagree, somewhat disagree, neither, somewhat agree, agree, strongly agree.",
           nl: "Nog enkele uitspraken. Nu zijn er zeven antwoorden: helemaal oneens, oneens, een beetje oneens, niet eens niet oneens, een beetje eens, eens, helemaal eens."
@@ -110,30 +109,14 @@ window.SURVEY_FORMS = {
           { id: "pxi_imm2", text: { en: "I was fully focused on the game.", nl: "Ik was volledig gefocust op het spel." } },
           { id: "pxi_imm3", text: { en: "I was no longer aware of my surroundings while I was playing.", nl: "Tijdens het spelen was ik me niet meer bewust van mijn omgeving." } },
           { id: "pxi_mas1", text: { en: "I felt capable while playing the game.", nl: "Ik voelde me bekwaam tijdens het spelen." } },
-          { id: "pxi_mas2", text: { en: "I felt I was good at playing this game.", nl: "Ik had het gevoel dat ik goed was in dit spel." } },
           { id: "pxi_mas3", text: { en: "I felt a sense of mastery playing this game.", nl: "Ik had het gevoel dat ik dit spel onder de knie had." } }
         ]
       },
       {
-        id: "imi", title: { en: "2. About the game (3 of 4)", nl: "2. Over het spel (3 van 4)" }, scale: "true7",
+        id: "con", title: { en: "2. About the game (3 of 3)", nl: "2. Over het spel (3 van 3)" }, scale: "true7",
         say: {
-          en: "Now tell me how true each statement is for you, from 1, not at all true, to 7, very true.",
-          nl: "Zeg nu hoe waar elke uitspraak voor jou is, van 1, helemaal niet waar, tot 7, helemaal waar."
-        },
-        items: [
-          { id: "imi_c1", text: { en: "I think I am pretty good at this game.", nl: "Ik denk dat ik vrij goed ben in dit spel." } },
-          { id: "imi_c2", text: { en: "I think I did pretty well at this game, compared to other players.", nl: "Ik denk dat ik het vrij goed deed in dit spel, vergeleken met andere spelers." } },
-          { id: "imi_c3", text: { en: "After playing this game for a while, I felt pretty competent.", nl: "Na een tijdje spelen voelde ik me vrij bekwaam." } },
-          { id: "imi_c4", text: { en: "I am satisfied with my performance in this game.", nl: "Ik ben tevreden over hoe ik het deed in dit spel." } },
-          { id: "imi_c5", text: { en: "I was pretty skilled at this game.", nl: "Ik was vrij handig in dit spel." } },
-          { id: "imi_c6", reverse: true, text: { en: "This was a game that I couldn't do very well.", nl: "Dit was een spel dat ik niet zo goed kon." } }
-        ]
-      },
-      {
-        id: "con", title: { en: "2. About the game (4 of 4)", nl: "2. Over het spel (4 van 4)" }, scale: "true7",
-        say: {
-          en: "The last three, again from 1, not at all true, to 7, very true.",
-          nl: "De laatste drie, opnieuw van 1, helemaal niet waar, tot 7, helemaal waar."
+          en: "The last three. Now tell me how true each statement is for you, from 1, not at all true, to 7, very true.",
+          nl: "De laatste drie. Zeg nu hoe waar elke uitspraak voor jou is, van 1, helemaal niet waar, tot 7, helemaal waar."
         },
         items: [
           { id: "con1", text: { en: "I felt my actions in the room caused what happened in the game.", nl: "Ik had het gevoel dat wat ik in de kamer deed, zorgde voor wat er in het spel gebeurde." } },
@@ -225,16 +208,17 @@ window.SURVEY_FORMS = {
   }
 };
 
-// Scale scores, as in A4 section 6 ("Score the questionnaires"): reverse PU (6 - x) and IMI (R) (8 - x),
+// Removed 2026-12-21 (user's request): the whole IMI competence page, ues_ae3 ("appealed to my senses") and
+// pxi_mas2 ("I felt I was good at playing this game"). H4 (competence) now uses PXI mastery.
+// Scale scores, as in A4 section 6 ("Score the questionnaires"): reverse PU (6 - x),
 // average per scale, skip missing items (a scale with more than one missing item stays empty).
 // The post-debrief items are single items and are not scored here.
 window.SURVEY_SCORING = [
   { id: "ues_fa", items: ["ues_fa1", "ues_fa2", "ues_fa3"] },
   { id: "ues_pu", items: ["ues_pu1", "ues_pu2", "ues_pu3"], reverseFrom: 6 },
-  { id: "ues_ae", items: ["ues_ae1", "ues_ae2", "ues_ae3"] },
+  { id: "ues_ae", items: ["ues_ae1", "ues_ae2"] },
   { id: "ues_rw", items: ["ues_rw1", "ues_rw2", "ues_rw3"] },
   { id: "pxi_immersion", items: ["pxi_imm1", "pxi_imm2", "pxi_imm3"] },
-  { id: "pxi_mastery", items: ["pxi_mas1", "pxi_mas2", "pxi_mas3"] },
-  { id: "imi_competence", items: ["imi_c1", "imi_c2", "imi_c3", "imi_c4", "imi_c5", "imi_c6"], reverse: ["imi_c6"], reverseFrom: 8 },
+  { id: "pxi_mastery", items: ["pxi_mas1", "pxi_mas3"] },
   { id: "connection", items: ["con1", "con2", "con3"] }
 ];
