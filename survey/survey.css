@@ -63,6 +63,23 @@ body { align-items: flex-start; }
 .small-link { background: none; border: 0; padding: 0; font: inherit; font-size: 0.85rem; color: var(--ink-soft); text-decoration: underline; cursor: pointer; }
 .center { text-align: center; }
 
+.lang-bar { display: flex; justify-content: flex-end; gap: 6px; margin: -8px 0 8px; }
+.lang-bar .lang { font: inherit; font-size: 0.8rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+  border: 2px solid #eadfd1; background: #fff; color: var(--ink-soft); cursor: pointer; }
+.lang-bar .lang.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+.say { font-size: 1.1rem; line-height: 1.5; margin: 0 0 10px; padding: 12px 16px; border-radius: 14px; background: var(--accent-soft); }
+.say-tag { display: block; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--leaf-dark); margin-bottom: 4px; }
+.script { margin: 12px 0 4px; padding: 6px 16px; border-left: 4px solid var(--accent); }
+.script p { font-size: 1.02rem; line-height: 1.5; margin: 8px 0; }
+.probes { margin-top: 6px; font-style: italic; }
+.note-wrap { margin-top: 8px; }
+.note-wrap .item-note { display: none; min-height: 56px; margin-top: 6px; }
+.note-wrap.open .item-note { display: block; }
+label.check { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; color: var(--ink); cursor: pointer; }
+label.check input { width: 24px; height: 24px; }
+.item.missing label.check::after { content: " (please confirm)"; color: #c96a4e; font-weight: 600; font-size: 0.9rem; }
+
 table.responses { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 10px; }
 table.responses td, table.responses th { text-align: left; padding: 6px 8px; border-bottom: 1px solid #efe6da; }
 

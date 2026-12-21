@@ -1,4 +1,5 @@
-// Questionnaire for the chore game study. Static page, no dependencies.
+// Interview for the chore game study. Static page, no dependencies.
+// The researcher runs it: reads each question aloud (Dutch or English), clicks the answer and can add a note.
 //
 // Storage: every finished form is saved on this device first (localStorage), then uploaded to Supabase through
 // the insert-only function submit_questionnaire() (Database/supabase_questionnaire.sql in the private thesis repo).
@@ -7,7 +8,8 @@
 (function () {
   "use strict";
 
-  var SITE_VERSION = "survey-2026-12-16";
+  var SITE_VERSION = "interview-2026-12-21";
+  var K_LANG = "survey.lang.v1";
   var K_SETTINGS = "survey.settings.v1";
   var K_RESPONSES = "survey.responses.v1";
   var K_DRAFT = "survey.draft.v1";
@@ -15,7 +17,15 @@
 
   var app = document.getElementById("app");
   var forms = window.SURVEY_FORMS, scales = window.SURVEY_SCALES;
-  var state = null; // { participant, form, page, answers, startedAt, responseId }
+  var state = null; // { participant, form, page, answers, startedAt, responseId, lang }
+
+  // Texts are plain strings or { en, nl }. Stored answers never depend on the language.
+  function lang() { return (state && state.lang) || load(K_LANG, "nl"); }
+  function L(x) {
+    if (x === null || x === undefined) return "";
+    if (typeof x === "string" || Array.isArray(x)) return x;
+    return x[lang()] !== undefined ? x[lang()] : x.en;
+  }
 
   // ------------------------------------------------------------------ storage
   function load(key, fallback) {
@@ -128,30 +138,32 @@
     var waiting = pending().length;
 
     var pid = el("input", { type: "text", id: "pid", placeholder: "P01", autocomplete: "off", autocapitalize: "characters", spellcheck: "false" });
-    var form = el("select", { id: "form" }, [
-      el("option", { value: "main", text: "Questionnaire (after playing)" }),
-      el("option", { value: "background", text: "Background form (before playing)" })
+    var language = el("select", { id: "lang" }, [
+      el("option", { value: "nl", text: "Nederlands" }),
+      el("option", { value: "en", text: "English" })
     ]);
+    language.value = load(K_LANG, "nl");
     var err = el("p", { class: "note bad" });
 
     function start() {
       var p = pid.value.trim().toUpperCase();
       if (!PARTICIPANT_RE.test(p)) { err.textContent = "Use a participant number like P01 (or PILOT1 / TEST1 for tries)."; return; }
-      var done = responses().filter(function (r) { return r.row.participant === p && r.row.form === form.value; });
-      if (done.length && !confirm(p + " already filled in this form on this device (" + fmtTime(done[0].row.submitted_at) + "). Start again anyway?")) return;
-      state = { participant: p, form: form.value, page: -1, answers: {}, startedAt: new Date().toISOString(), responseId: uuid() };
+      var done = responses().filter(function (r) { return r.row.participant === p && r.row.form === "main"; });
+      if (done.length && !confirm(p + " already has an interview on this device (" + fmtTime(done[0].row.submitted_at) + "). Start again anyway?")) return;
+      save(K_LANG, language.value);
+      state = { participant: p, form: "main", page: -1, answers: {}, startedAt: new Date().toISOString(), responseId: uuid(), lang: language.value };
       save(K_DRAFT, state);
       showPage();
     }
 
     render([
       el("p", { class: "label", text: "Researcher" }),
-      el("h1", { text: "Start a form" }),
+      el("h1", { text: "Start an interview" }),
       message ? el("p", { class: "status", text: message }) : null,
       el("div", { class: "field" }, [el("label", { for: "pid", text: "Participant number" }), pid]),
-      el("div", { class: "field" }, [el("label", { for: "form", text: "Form" }), form]),
+      el("div", { class: "field" }, [el("label", { for: "lang", text: "Language of the interview" }), language]),
       err,
-      el("div", { class: "nav" }, [el("button", { class: "button", text: "Start and hand over", onclick: start })]),
+      el("div", { class: "nav" }, [el("button", { class: "button", text: "Start the interview", onclick: start })]),
       el("p", { class: "note" }, [
         ready ? el("span", { class: "ok", text: "Supabase backup on. " }) : el("span", { class: "bad", text: "Supabase backup not set up on this device: answers are only saved here. " }),
         waiting ? el("span", { class: "bad", text: waiting + " answer(s) waiting to upload. " }) : null,
@@ -228,12 +240,18 @@
     download("questionnaire_" + new Date().toISOString().slice(0, 10) + ".json", JSON.stringify(responses(), null, 2), "application/json");
   }
   function downloadCsv() {
+    // Every item, plus a note column for the clicked ones; "background" ids are kept for forms saved before 2026-12-21.
     var itemIds = [];
     Object.keys(forms).forEach(function (f) {
-      forms[f].pages.forEach(function (p) { p.items.forEach(function (i) { itemIds.push(i.id); }); });
+      forms[f].pages.forEach(function (p) {
+        p.items.forEach(function (i) {
+          itemIds.push(i.id);
+          if (i.type !== "text" && i.type !== "check") itemIds.push(i.id + "_note");
+        });
+      });
     });
     var scoreIds = window.SURVEY_SCORING.map(function (s) { return s.id; }).concat(["ues_overall"]);
-    var head = ["response_id", "participant", "form", "started_at", "submitted_at", "duration_s", "uploaded"].concat(itemIds, scoreIds);
+    var head = ["response_id", "participant", "form", "lang", "started_at", "submitted_at", "duration_s", "uploaded"].concat(itemIds, scoreIds);
     var esc = function (v) {
       if (v === null || v === undefined) return "";
       v = String(v);
@@ -241,7 +259,7 @@
     };
     var lines = [head.join(",")].concat(responses().map(function (r) {
       var row = r.row;
-      return [row.response_id, row.participant, row.form, row.started_at, row.submitted_at, row.duration_s, r.uploaded ? "yes" : "no"]
+      return [row.response_id, row.participant, row.form, row.answers._lang || "en", row.started_at, row.submitted_at, row.duration_s, r.uploaded ? "yes" : "no"]
         .concat(itemIds.map(function (id) { return row.answers[id]; }), scoreIds.map(function (id) { return (row.scores || {})[id]; }))
         .map(esc).join(",");
     }));
@@ -250,11 +268,11 @@
 
   // ------------------------------------------------------------------ participant: pages
   function scaleInput(item, scaleId) {
-    var sc = scales[scaleId];
-    var wrap = el("div", { class: "scale", role: "radiogroup", "aria-label": item.text, style: "grid-template-columns:repeat(" + sc.values.length + ",1fr)" });
+    var sc = scales[scaleId], labels = L(sc.labels);
+    var wrap = el("div", { class: "scale", role: "radiogroup", "aria-label": L(item.text), style: "grid-template-columns:repeat(" + sc.values.length + ",1fr)" });
     sc.values.forEach(function (v, i) {
-      var b = el("button", { type: "button", role: "radio", "aria-pressed": String(state.answers[item.id] === v), "aria-label": (sc.labels[i] || String(i + 1)) },
-        [sc.numbered ? el("span", { class: "n", text: String(i + 1) }) : null, sc.labels[i] || ""]);
+      var b = el("button", { type: "button", role: "radio", "aria-pressed": String(state.answers[item.id] === v), "aria-label": (labels[i] || String(i + 1)) },
+        [sc.numbered ? el("span", { class: "n", text: String(i + 1) }) : null, labels[i] || ""]);
       b.addEventListener("click", function () {
         state.answers[item.id] = v;
         save(K_DRAFT, state);
@@ -264,32 +282,43 @@
       });
       wrap.appendChild(b);
     });
-    var ends = el("div", { class: "scale-ends" }, [el("span", { text: sc.labels[0] }), el("span", { text: sc.labels[sc.labels.length - 1] })]);
+    var ends = el("div", { class: "scale-ends" }, [el("span", { text: labels[0] }), el("span", { text: labels[labels.length - 1] })]);
     return [wrap, ends];
   }
 
   function itemNode(item, page) {
-    var children = [el("p", { class: "q", text: item.text })];
+    var children = [el("p", { class: "q", text: L(item.text) })];
     if (item.type === "text") {
-      var ta = el("textarea", { "aria-label": item.text });
+      var ta = el("textarea", { "aria-label": L(item.text) });
       ta.value = state.answers[item.id] || "";
       ta.addEventListener("input", function () { state.answers[item.id] = ta.value; save(K_DRAFT, state); });
       children.push(ta);
+      children.push(el("p", { class: "note probes", text: L(window.SURVEY_PROBES) }));
+    } else if (item.type === "check") {
+      var cb = el("input", { type: "checkbox", id: "cb-" + item.id });
+      cb.checked = state.answers[item.id] === true;
+      cb.addEventListener("change", function () {
+        if (cb.checked) state.answers[item.id] = true; else delete state.answers[item.id];
+        save(K_DRAFT, state);
+        cb.closest(".item").classList.remove("missing");
+      });
+      children = [el("label", { class: "check", for: "cb-" + item.id }, [cb, " ", L(item.text)])];
     } else if (item.type === "number") {
-      var inp = el("input", { type: "number", min: item.min, max: item.max, inputmode: "numeric", "aria-label": item.text });
+      var inp = el("input", { type: "number", min: item.min, max: item.max, inputmode: "numeric", "aria-label": L(item.text) });
       if (typeof state.answers[item.id] === "number") inp.value = state.answers[item.id];
       inp.addEventListener("input", function () {
         var n = parseInt(inp.value, 10);
         if (isNaN(n)) delete state.answers[item.id]; else state.answers[item.id] = n;
         save(K_DRAFT, state);
       });
-      children.push(el("div", {}, [inp, el("span", { class: "suffix", text: item.suffix || "" })]));
+      children.push(el("div", {}, [inp, el("span", { class: "suffix", text: L(item.suffix) })]));
     } else if (item.type === "choice") {
-      var box = el("div", { class: "choice", role: "radiogroup", "aria-label": item.text });
+      var box = el("div", { class: "choice", role: "radiogroup", "aria-label": L(item.text) });
       item.options.forEach(function (o) {
-        var b = el("button", { type: "button", role: "radio", "aria-pressed": String(state.answers[item.id] === o), text: o });
+        var value = typeof o === "string" ? o : o.v;   // the stored value is the same in every language
+        var b = el("button", { type: "button", role: "radio", "aria-pressed": String(state.answers[item.id] === value), text: typeof o === "string" ? o : L(o) });
         b.addEventListener("click", function () {
-          state.answers[item.id] = o; save(K_DRAFT, state);
+          state.answers[item.id] = value; save(K_DRAFT, state);
           Array.prototype.forEach.call(box.children, function (c) { c.setAttribute("aria-pressed", "false"); });
           b.setAttribute("aria-pressed", "true");
           b.closest(".item").classList.remove("missing");
@@ -300,12 +329,32 @@
     } else {
       children = children.concat(scaleInput(item, page.scale));
     }
+    if (item.type !== "text" && item.type !== "check") children.push(noteNode(item));
     return el("div", { class: "item", "data-id": item.id }, children);
+  }
+
+  // A researcher note under a clicked question (what the participant added, or why an answer is unsure).
+  function noteNode(item) {
+    var key = item.id + "_note";
+    var ta = el("textarea", { class: "item-note", "aria-label": "Note", placeholder: "Note (optional)" });
+    ta.value = state.answers[key] || "";
+    ta.addEventListener("input", function () {
+      if (ta.value.trim()) state.answers[key] = ta.value; else delete state.answers[key];
+      save(K_DRAFT, state);
+    });
+    var shown = !!ta.value;
+    var wrap = el("div", { class: "note-wrap" + (shown ? " open" : "") });
+    var toggle = el("button", { type: "button", class: "small-link", text: shown ? "Note" : "+ Note", onclick: function () {
+      wrap.classList.add("open"); toggle.textContent = "Note"; ta.focus();
+    } });
+    wrap.appendChild(toggle); wrap.appendChild(ta);
+    return wrap;
   }
 
   function answered(item) {
     var v = state.answers[item.id];
     if (item.type === "number") return typeof v === "number" && v >= item.min && v <= item.max;
+    if (item.type === "check") return v === true;
     return v !== undefined && v !== null && v !== "";
   }
 
@@ -316,9 +365,10 @@
 
     if (state.page < 0) {
       render([
-        el("p", { class: "label", text: f.title }),
-        el("h1", { text: "Welcome" }),
-        el("p", { class: "lead", text: f.welcome }),
+        langBar(),
+        el("p", { class: "label", text: f.title + " - " + state.participant }),
+        el("h1", { text: lang() === "nl" ? "Voor je begint" : "Before you start" }),
+        el("p", { class: "lead", text: L(f.welcome) }),
         el("div", { class: "nav" }, [el("button", { class: "button", text: "Start", onclick: function () { state.page = 0; save(K_DRAFT, state); showPage(); } })])
       ]);
       return;
@@ -339,20 +389,34 @@
     }
     function back() { state.page--; save(K_DRAFT, state); showPage(); }
 
+    var script = page.script ? el("div", { class: "script" }, L(page.script).map(function (t) { return el("p", { text: t }); })) : null;
     render([
-      el("p", { class: "label", text: f.title + (total > 1 ? " - " + page.title : "") }),
+      langBar(),
+      el("p", { class: "label", text: f.title + " - " + state.participant + (total > 1 ? " - " + L(page.title) : "") }),
       total > 1 ? el("div", { class: "progress" }, [el("div", { style: "width:" + Math.round(state.page / total * 100) + "%" })]) : null,
-      el("p", { class: "lead", text: page.intro || "" })
+      page.say ? el("p", { class: "say" }, [el("span", { class: "say-tag", text: lang() === "nl" ? "Voorlezen" : "Read aloud" }), L(page.say)]) : null,
+      page.note ? el("p", { class: "note", text: page.note }) : null,
+      script
     ].concat(items, [
       el("div", { class: "nav" }, [
         state.page > 0 || f.welcome ? el("button", { class: "button secondary", text: "Back", onclick: back }) : null,
-        el("button", { class: "button", text: last ? "Send" : "Next", onclick: next })
+        el("button", { class: "button", text: last ? "Save interview" : "Next", onclick: next })
       ])
     ]));
   }
 
+  // Switch the reading language at any point; answers stay as they are.
+  function langBar() {
+    function pick(l) { return function () { state.lang = l; save(K_LANG, l); save(K_DRAFT, state); showPage(); }; }
+    return el("div", { class: "lang-bar" }, [
+      el("button", { type: "button", class: "lang" + (lang() === "nl" ? " on" : ""), text: "NL", onclick: pick("nl") }),
+      el("button", { type: "button", class: "lang" + (lang() === "en" ? " on" : ""), text: "EN", onclick: pick("en") })
+    ]);
+  }
+
   function finish() {
     var now = new Date();
+    state.answers._lang = lang();
     var row = {
       response_id: state.responseId,
       participant: state.participant,
@@ -374,9 +438,9 @@
     render([
       el("div", { class: "center" }, [
         el("p", { class: "label", text: "Done" }),
-        el("h1", { text: "Thank you!" }),
-        el("p", { class: "lead", text: "Your answers are saved. Please let the researcher know you are finished." }),
-        el("button", { class: "small-link", text: "Researcher", onclick: function () { showStart("Saved " + row.participant + " (" + row.form + ")."); } })
+        el("h1", { text: "Interview saved" }),
+        el("p", { class: "lead", text: row.participant + " is saved on this device" + (settings().url ? " and is being backed up to Supabase." : ".") }),
+        el("button", { class: "button", text: "Back to the start", onclick: function () { showStart("Saved " + row.participant + "."); } })
       ])
     ]);
   }
