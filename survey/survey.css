@@ -76,7 +76,7 @@ body { align-items: flex-start; }
 .note-wrap { margin-top: 8px; }
 .note-wrap .item-note { display: none; min-height: 56px; margin-top: 6px; }
 .note-wrap.open .item-note { display: block; }
-label.check { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; color: var(--ink); cursor: pointer; }
+label.check { display: flex; align-items: center; gap: 10px; width: auto; white-space: nowrap; font-weight: 700; font-size: 1.05rem; color: var(--ink); cursor: pointer; }
 label.check input { width: 24px; height: 24px; }
 .item.missing label.check::after { content: " (please confirm)"; color: #c96a4e; font-weight: 600; font-size: 0.9rem; }
 
